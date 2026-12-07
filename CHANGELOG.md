@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `Get-ThreatIntelligence -UpdateFeeds`: the URLhaus feed (`csv_recent.txt` answers 410 since 2026-10-21) is replaced by the NetAPI Nightwatch honeypot attacker IP list (`https://netapi.com/api2/netapi-compromised-ips.txt`, IPs seen attacking in the last 48 hours, hourly, CC BY 4.0), loaded as an `IpList` feed. The unused URLhaus CSV parser is removed.
+
 ## [1.9.2] - 2026-11-19
 
 ### Fixed

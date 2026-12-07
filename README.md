@@ -443,7 +443,7 @@ Start-Process ($files | Where-Object { $_ -match '\.html$' } | Select-Object -Fi
 # (keyword-based candidate matching; add -NVDApiKey for higher rate limits)
 Get-VulnerabilityAssessment -CheckCVEs -NVDApiKey $key
 
-# Pull live abuse.ch feeds (URLhaus + Feodo Tracker) and check network
+# Pull live feeds (Feodo Tracker + NetAPI Nightwatch) and check network
 # connections against them; add -AbuseIPDBApiKey to include AbuseIPDB
 Get-ThreatIntelligence -CheckNetwork -UpdateFeeds
 ```
@@ -666,7 +666,7 @@ The Threat Hunting module provides proactive threat detection capabilities using
 | **`Find-LateralMovement`** | Tracks attacker movement between systems | • RDP session analysis (4624 Type 10)<br>• SMB connection/share-access monitoring (445, 5140/5145)<br>• PSRemoting/WinRM activity (5985/5986, 4648 explicit credentials)<br>• Network logon review (4624 Type 3) | Network propagation<br>Suspicious remote sessions |
 | **`Find-LivingOffLand`** | Detects abuse of legitimate tools | • 15-entry curated LOLBin database (certutil, mshta, rundll32, wmic, bitsadmin, regsvr32, ...; note: powershell.exe is not an entry)<br>• Command-line matching against known abuse patterns per binary | Fileless attacks<br>Evasion techniques<br>Stealth persistence |
 | **`Get-MITREAttackMapping`** | Maps findings to ATT&CK framework | • Technique classification<br>• Tactic identification<br>• Priority scoring<br>• Coverage reporting | Framework alignment<br>Gap identification<br>Defense planning |
-| **`Get-ThreatIntelligence`** | Analyzes threat intelligence indicators | • IOC matching<br>• Live threat feeds (URLhaus, Feodo Tracker, AbuseIPDB)<br>• Feed caching with freshness fallback<br>• Reputation checking<br>• Hash validation<br>• Domain analysis | Known threats<br>Emerging campaigns<br>Zero-day indicators |
+| **`Get-ThreatIntelligence`** | Analyzes threat intelligence indicators | • IOC matching<br>• Live threat feeds (Feodo Tracker, NetAPI Nightwatch, AbuseIPDB)<br>• Feed caching with freshness fallback<br>• Reputation checking<br>• Hash validation<br>• Domain analysis | Known threats<br>Emerging campaigns<br>Zero-day indicators |
 | **`Export-AttackNavigatorLayer`** | Exports findings as a MITRE ATT&CK Navigator layer | • Navigator layer JSON v4.x<br>• Severity-based scoring and colors<br>• Detection count aggregation<br>• Evidence embedded in comments<br>• Pipeline input from hunting functions<br>• Output validation | ATT&CK Navigator<br>visualization |
 
 ---
@@ -895,7 +895,7 @@ The full feature set is documented in the module tables above — this section o
 **Wired-up parameters on existing functions:**
 
 - `Get-VulnerabilityAssessment -CheckCVEs -NVDApiKey -MaxCVEChecks` — match installed software against **real NVD CVE data** (keyword-based candidate matching, capped by `-MaxCVEChecks`, default 10); matched CVEs attach as `RealCVEs` on each Software item plus summary counts
-- `Get-ThreatIntelligence -UpdateFeeds -FeedCachePath -FeedMaxAgeHours -MaxFeedEntries -AbuseIPDBApiKey` — merge **live abuse.ch feeds** (URLhaus payload URLs, Feodo Tracker C2 IPs) plus the optional **AbuseIPDB** blacklist (with API key) into the IOC database, with freshness-aware caching, offline fallback and per-feed `Summary.FeedStats`
+- `Get-ThreatIntelligence -UpdateFeeds -FeedCachePath -FeedMaxAgeHours -MaxFeedEntries -AbuseIPDBApiKey` — merge **live feeds** (Feodo Tracker C2 IPs, NetAPI Nightwatch honeypot attacker IPs) plus the optional **AbuseIPDB** blacklist (with API key) into the IOC database, with freshness-aware caching, offline fallback and per-feed `Summary.FeedStats`
 
 **Quality infrastructure:**
 
