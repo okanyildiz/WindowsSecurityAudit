@@ -24,7 +24,7 @@ function Get-ThreatIntelligence {
     .PARAMETER IOCFile
         Path to custom IOC file (JSON format)
     .PARAMETER UpdateFeeds
-        Download or refresh live threat intelligence feeds (URLhaus, Feodo Tracker, optional AbuseIPDB)
+        Download or refresh live threat intelligence feeds (Feodo Tracker, NetAPI Nightwatch, optional AbuseIPDB)
     .PARAMETER FeedCachePath
         Directory used to cache downloaded feed data (default: $env:LOCALAPPDATA\WindowsSecurityAudit\ThreatIntel)
     .PARAMETER FeedMaxAgeHours
@@ -378,7 +378,7 @@ function Get-ThreatIntelligence {
             
             $feedDefinitions = @(
                 @{ Name = 'Feodo Tracker'; Url = 'https://feodotracker.abuse.ch/downloads/ipblocklist.txt'; FileName = 'feodo_ipblocklist.txt'; Format = 'IpList'; Severity = 'Critical'; Description = 'Feodo Tracker C2' }
-                @{ Name = 'URLhaus'; Url = 'https://urlhaus.abuse.ch/downloads/csv_recent.txt'; FileName = 'urlhaus_recent.csv'; Format = 'URLhausCsv'; Severity = 'High'; Description = 'URLhaus payload URL' }
+                @{ Name = 'NetAPI Nightwatch'; Url = 'https://netapi.com/api2/netapi-compromised-ips.txt'; FileName = 'netapi_compromised_ips.txt'; Format = 'IpList'; Severity = 'High'; Description = 'NetAPI Nightwatch honeypot attacker (last 48h)' }
             )
             
             if (-not [string]::IsNullOrWhiteSpace($AbuseIPDBApiKey)) {
@@ -465,33 +465,6 @@ function Get-ThreatIntelligence {
                                 $iocDatabase.MaliciousIPs[$ip] = @{ Severity = $feed.Severity; Description = $feed.Description }
                                 $feedEntryCount++
                                 $entriesAdded++
-                            }
-                        }
-                        elseif ($feed.Format -eq 'URLhausCsv') {
-                            $fields = $line -split ','
-                            if ($fields.Count -lt 6) { continue }
-                            $url = $fields[2].Trim().Trim('"')
-                            $uri = $null
-                            try { $uri = [System.Uri]$url } catch { continue }
-                            if ($null -eq $uri) { continue }
-                            $hostName = $uri.Host
-                            if ([string]::IsNullOrWhiteSpace($hostName)) { continue }
-                            
-                            if ($hostName -match '^\d{1,3}(\.\d{1,3}){3}$') {
-                                if (-not $iocDatabase.MaliciousIPs.ContainsKey($hostName)) {
-                                    $iocDatabase.MaliciousIPs[$hostName] = @{ Severity = $feed.Severity; Description = "$($feed.Description) host" }
-                                    $feedEntryCount++
-                                    $entriesAdded++
-                                }
-                            }
-                            else {
-                                $pattern = [regex]::Escape($hostName)
-                                if (-not $networkIndicatorKeys.ContainsKey($pattern)) {
-                                    $networkIndicatorKeys[$pattern] = $true
-                                    $iocDatabase.SuspiciousPatterns.NetworkIndicators += @{ Pattern = $pattern; Severity = $feed.Severity; Description = "$($feed.Description) host" }
-                                    $feedEntryCount++
-                                    $entriesAdded++
-                                }
                             }
                         }
                     }
@@ -1517,7 +1490,8 @@ function Get-ThreatIntelligence {
         Write-Host "  - MITRE ATT&CK: https://attack.mitre.org/" -ForegroundColor Gray
         Write-Host "  - AlienVault OTX: https://otx.alienvault.com/" -ForegroundColor Gray
         Write-Host "  - VirusTotal: https://www.virustotal.com/" -ForegroundColor Gray
-        Write-Host "  - abuse.ch URLhaus/Feodo Tracker: https://urlhaus.abuse.ch/ | https://feodotracker.abuse.ch/" -ForegroundColor Gray
+        Write-Host "  - abuse.ch Feodo Tracker: https://feodotracker.abuse.ch/" -ForegroundColor Gray
+        Write-Host "  - NetAPI Nightwatch (honeypot attacker IPs): https://netapi.com/compromised-ips/" -ForegroundColor Gray
         Write-Host "  - AbuseIPDB: https://www.abuseipdb.com/" -ForegroundColor Gray
         
         return $results
